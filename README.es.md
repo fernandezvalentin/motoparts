@@ -72,7 +72,9 @@ src/
 │   │   ├── facturas/       # CRUD, lectura del PDF (extraer) y link al archivo
 │   │   ├── stock/          # sumar o contar stock, alta rápida, movimientos y deshacer
 │   │   ├── cotizacion/     # Cotización del dólar (dolarapi.com) para importar listas en USD
-│   │   └── cron/keepalive/ # Endpoint del cron
+│   │   ├── admin/          # Reinicio de datos (solo administradores)
+│   │   ├── demo/           # Ingreso a la demo con un clic (solo en la demo)
+│   │   └── cron/           # keepalive y reinicio diario de la demo
 │   ├── layout.js
 │   └── manifest.js         # Manifest de la PWA
 ├── components/             # Pantallas de la app
@@ -126,7 +128,7 @@ npm run dev
 
 Visitá http://localhost:3000 e ingresá con tu email y contraseña.
 
-Pruebas del lector de facturas:
+Pruebas unitarias (lector de facturas, tickets, datos de la demo y cotización):
 
 ```bash
 npm test
@@ -182,7 +184,9 @@ Para mostrar la app en un portfolio hay una **demo separada**: el mismo código 
 
 - En la pantalla de login aparece el botón **Entrar a la demo**: inicia sesión desde el servidor con un usuario demo, sin pedir contraseña.
 - Dentro de la app se ve un aviso de que es una demo, y no se puede cambiar el email ni la contraseña.
-- Todos los días, `GET /api/cron/reset-demo` (cron de Vercel) borra todo y vuelve a cargar los datos de `src/lib/demo/datos.js`, con fechas relativas al día. También crea el usuario demo si no existe o le restablece la contraseña.
+- Todos los días a las 12:07 (hora de Argentina), `GET /api/cron/reset-demo` (cron de Vercel) borra todo y vuelve a cargar los datos de `src/lib/demo/datos.js`, con fechas relativas al día y ventas solo en horario de comercio. También crea el usuario demo si no existe o le restablece la contraseña.
+- Si un visitante cambia la contraseña o el email del usuario demo (se puede desde la consola del navegador, aunque la app no lo ofrezca), el siguiente **Entrar a la demo** restablece el usuario y entra igual.
+- Los tickets de la demo muestran un negocio de ejemplo, no los datos del local real.
 - Todo se activa con `DEMO_MODE=true`. En producción esa variable no existe y las rutas de la demo devuelven 404.
 
 Variables del proyecto de Vercel de la demo:

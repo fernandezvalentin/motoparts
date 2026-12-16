@@ -409,7 +409,8 @@ export function PuntoVenta({ onAgregarToast, onConfirmar }) {
             type="search"
             autoFocus
             className="h-12 pl-11 text-base md:text-base"
-            placeholder="Escaneá un código o buscá por nombre o SKU..."
+            placeholder="Escaneá o buscá un producto..."
+            aria-label="Buscar por nombre, SKU o código de barras"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             onKeyDown={handleEnterBuscador}

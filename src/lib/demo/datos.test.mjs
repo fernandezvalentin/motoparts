@@ -31,6 +31,25 @@ test("las ventas son coherentes y no están en el futuro", () => {
   assert.ok(ventas.some((v) => v.fechaVenta.startsWith(hoyISO)), "hay ventas de hoy");
 });
 
+test("las ventas están siempre en horario de comercio (hora de Argentina)", () => {
+  // Reinicio del mediodía, de madrugada, de noche y manual a la hora de apertura
+  for (const momento of ["2026-11-19T15:07:00Z", "2026-11-19T06:07:00Z", "2026-11-20T01:30:00Z", "2026-11-19T12:03:00Z", "2026-11-19T17:30:00Z", "2026-11-19T19:20:00Z"]) {
+    const ahora = new Date(momento);
+    for (const v of generarDatosDemo(ahora).ventas) {
+      const fecha = new Date(v.fechaVenta);
+      assert.ok(fecha <= ahora, `venta en el futuro (${momento})`);
+      const horaAR = (fecha.getUTCHours() + 21) % 24;
+      assert.ok((horaAR >= 9 && horaAR < 13) || (horaAR >= 16 && horaAR < 20), `${v.fechaVenta} fuera de horario (${momento})`);
+    }
+  }
+});
+
+test("el reinicio del mediodía deja ventas de esta mañana", () => {
+  const mediodia = new Date("2026-11-19T15:07:00Z"); // 12:07 en Argentina
+  const deHoy = generarDatosDemo(mediodia).ventas.filter((v) => v.fechaVenta >= "2026-11-19T12:00:00.000Z");
+  assert.equal(deHoy.length, 5);
+});
+
 test("las facturas cubren todos los estados y tienen fechas válidas", () => {
   const estados = new Set(facturas.map((f) => f.estado));
   for (const e of ["Pendiente", "Pagado", "Vencido"]) assert.ok(estados.has(e));
