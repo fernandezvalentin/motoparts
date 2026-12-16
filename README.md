@@ -74,7 +74,9 @@ src/
 │   │   ├── facturas/       # CRUD, PDF parsing (extract) and file link
 │   │   ├── stock/          # add or count stock, quick create, movements and undo
 │   │   ├── cotizacion/     # Dollar exchange rate (dolarapi.com) for importing USD price lists
-│   │   └── cron/keepalive/ # Cron endpoint
+│   │   ├── admin/          # Data reset (administrators only)
+│   │   ├── demo/           # One-click demo sign-in (demo only)
+│   │   └── cron/           # keepalive and daily demo reset
 │   ├── layout.js
 │   └── manifest.js         # PWA manifest
 ├── components/             # App screens
@@ -128,7 +130,7 @@ npm run dev
 
 Go to http://localhost:3000 and sign in with your email and password.
 
-Invoice parser tests:
+Unit tests (invoice parser, receipts, demo data and exchange rate):
 
 ```bash
 npm test
@@ -184,7 +186,9 @@ To showcase the app in a portfolio there is a **separate demo**: the same code d
 
 - The sign-in screen shows an **Entrar a la demo** button: it signs in a demo user on the server, with no password needed.
 - Inside the app there's a notice that it's a demo, and the email and password can't be changed.
-- Every day, `GET /api/cron/reset-demo` (Vercel cron) wipes everything and reloads the data from `src/lib/demo/datos.js`, with dates relative to the current day. It also creates the demo user if it doesn't exist, or resets its password.
+- Every day at 12:07 (Argentina time), `GET /api/cron/reset-demo` (Vercel cron) wipes everything and reloads the data from `src/lib/demo/datos.js`, with dates relative to the current day and sales only during store hours. It also creates the demo user if it doesn't exist, or resets its password.
+- If a visitor changes the demo user's password or email (possible from the browser console even though the app doesn't offer it), the next **Entrar a la demo** restores the user and signs in anyway.
+- Receipts in the demo show an example business, not the real store's details.
 - Everything is enabled with `DEMO_MODE=true`. In production that variable doesn't exist and the demo routes return 404.
 
 Environment variables for the demo's Vercel project:
