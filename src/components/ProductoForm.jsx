@@ -171,157 +171,155 @@ export function ProductoForm({ productoAEditar = null, onAgregarToast, onNavegar
         </div>
       </div>
 
+      {/* Una sola grilla de 2×2 en escritorio: las tarjetas de cada fila comparten altura y quedan alineadas.
+          En celular se apilan en el orden del DOM (datos, clasificación, precios, stock). */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Datos del producto</CardTitle>
-              <CardDescription>Cómo se identifica el artículo en el inventario y en las ventas.</CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-5">
-              <div className="grid gap-5 sm:grid-cols-[12rem_minmax(0,1fr)]">
-                <Field label="SKU" htmlFor="sku" required error={errors.sku} hint="Código interno o del proveedor">
-                  <Input
-                    id="sku"
-                    name="sku"
-                    className="font-mono uppercase"
-                    placeholder="MOT-001"
-                    value={form.sku}
-                    onChange={handleChange}
-                    aria-invalid={Boolean(errors.sku)}
-                    autoFocus={!editando}
-                  />
-                </Field>
-                <Field label="Nombre" htmlFor="nombre" required error={errors.nombre}>
-                  <Input
-                    id="nombre"
-                    name="nombre"
-                    placeholder="Ej: Pistón 150cc STD"
-                    value={form.nombre}
-                    onChange={handleChange}
-                    aria-invalid={Boolean(errors.nombre)}
-                  />
-                </Field>
-              </div>
-              <Field label="Descripción" htmlFor="descripcion" hint="Opcional. Medidas, equivalencias, notas para el mostrador.">
-                <Textarea
-                  id="descripcion"
-                  name="descripcion"
-                  rows={3}
-                  placeholder="Detalles adicionales del producto..."
-                  value={form.descripcion}
+        <Card className="lg:col-start-1 lg:row-start-1">
+          <CardHeader>
+            <CardTitle>Datos del producto</CardTitle>
+            <CardDescription>Cómo se identifica el artículo en el inventario y en las ventas.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-5">
+            <div className="grid gap-5 sm:grid-cols-[12rem_minmax(0,1fr)]">
+              <Field label="SKU" htmlFor="sku" required error={errors.sku} hint="Código interno o del proveedor">
+                <Input
+                  id="sku"
+                  name="sku"
+                  className="font-mono uppercase"
+                  placeholder="MOT-001"
+                  value={form.sku}
                   onChange={handleChange}
+                  aria-invalid={Boolean(errors.sku)}
+                  autoFocus={!editando}
                 />
               </Field>
-            </CardContent>
-          </Card>
+              <Field label="Nombre" htmlFor="nombre" required error={errors.nombre}>
+                <Input
+                  id="nombre"
+                  name="nombre"
+                  placeholder="Ej: Pistón 150cc STD"
+                  value={form.nombre}
+                  onChange={handleChange}
+                  aria-invalid={Boolean(errors.nombre)}
+                />
+              </Field>
+            </div>
+            <Field label="Descripción" htmlFor="descripcion" hint="Opcional. Medidas, equivalencias, notas para el mostrador.">
+              <Textarea
+                id="descripcion"
+                name="descripcion"
+                rows={3}
+                placeholder="Detalles adicionales del producto..."
+                value={form.descripcion}
+                onChange={handleChange}
+              />
+            </Field>
+          </CardContent>
+        </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Clasificación</CardTitle>
-              <CardDescription>Sirve para buscar y filtrar el inventario.</CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-5 sm:grid-cols-3">
-              <Field label="Proveedor" htmlFor="proveedor">
-                <Input id="proveedor" name="proveedor" list="lista-proveedores" placeholder="Ej: Tercom" value={form.proveedor} onChange={handleChange} />
-                <datalist id="lista-proveedores">
-                  {proveedores.map((p) => (
-                    <option key={p} value={p} />
+        <Card className="lg:col-start-1 lg:row-start-2">
+          <CardHeader>
+            <CardTitle>Clasificación</CardTitle>
+            <CardDescription>Sirve para buscar y filtrar el inventario.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-5 sm:grid-cols-3">
+            <Field label="Proveedor" htmlFor="proveedor">
+              <Input id="proveedor" name="proveedor" list="lista-proveedores" placeholder="Ej: Tercom" value={form.proveedor} onChange={handleChange} />
+              <datalist id="lista-proveedores">
+                {proveedores.map((p) => (
+                  <option key={p} value={p} />
+                ))}
+              </datalist>
+            </Field>
+            <Field label="Marca" htmlFor="marca">
+              <Input id="marca" name="marca" placeholder="Ej: Honda" value={form.marca} onChange={handleChange} />
+            </Field>
+            <Field label="Modelo / aplicación" htmlFor="modelo">
+              <Input id="modelo" name="modelo" placeholder="Ej: CG 150 Titan" value={form.modelo} onChange={handleChange} />
+            </Field>
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-start-2 lg:row-start-1">
+          <CardHeader>
+            <CardTitle>Precios</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-5">
+            <Field label="Costo (precio de lista)" htmlFor="precioLista">
+              <InputMoneda id="precioLista" name="precioLista" value={form.precioLista} onChange={handleChange} />
+            </Field>
+            <Field label="Precio al público" htmlFor="precio" required error={errors.precio}>
+              <InputMoneda id="precio" name="precio" value={form.precio} onChange={handleChange} aria-invalid={Boolean(errors.precio)} />
+            </Field>
+            <div className="rounded-lg bg-muted/60 px-3 py-2.5 text-sm ring-1 ring-border">
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Margen</span>
+                <span className={cn("font-semibold tabular-nums", margen === null ? "text-muted-foreground" : margen < 0 ? "text-red-400" : "text-green-400")}>
+                  {margen === null ? "—" : `${margen.toLocaleString("es-AR", { maximumFractionDigits: 1 })}%`}
+                </span>
+              </div>
+              {costo > 0 && (
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs text-muted-foreground">Calcular precio con</span>
+                  {[30, 40, 50, 60].map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => aplicarMargen(p)}
+                      className="rounded-md bg-background px-2 py-0.5 text-xs font-medium ring-1 ring-border transition-colors hover:text-primary hover:ring-primary/50"
+                    >
+                      +{p}%
+                    </button>
                   ))}
-                </datalist>
-              </Field>
-              <Field label="Marca" htmlFor="marca">
-                <Input id="marca" name="marca" placeholder="Ej: Honda" value={form.marca} onChange={handleChange} />
-              </Field>
-              <Field label="Modelo / aplicación" htmlFor="modelo">
-                <Input id="modelo" name="modelo" placeholder="Ej: CG 150 Titan" value={form.modelo} onChange={handleChange} />
-              </Field>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Precios</CardTitle>
-            </CardHeader>
-            <CardContent className="grid gap-5">
-              <Field label="Costo (precio de lista)" htmlFor="precioLista">
-                <InputMoneda id="precioLista" name="precioLista" value={form.precioLista} onChange={handleChange} />
-              </Field>
-              <Field label="Precio al público" htmlFor="precio" required error={errors.precio}>
-                <InputMoneda id="precio" name="precio" value={form.precio} onChange={handleChange} aria-invalid={Boolean(errors.precio)} />
-              </Field>
-              <div className="rounded-lg bg-muted/60 px-3 py-2.5 text-sm ring-1 ring-border">
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Margen</span>
-                  <span className={cn("font-semibold tabular-nums", margen === null ? "text-muted-foreground" : margen < 0 ? "text-red-400" : "text-green-400")}>
-                    {margen === null ? "—" : `${margen.toLocaleString("es-AR", { maximumFractionDigits: 1 })}%`}
-                  </span>
                 </div>
-                {costo > 0 && (
-                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs text-muted-foreground">Calcular precio con</span>
-                    {[30, 40, 50, 60].map((p) => (
-                      <button
-                        key={p}
-                        type="button"
-                        onClick={() => aplicarMargen(p)}
-                        className="rounded-md bg-background px-2 py-0.5 text-xs font-medium ring-1 ring-border transition-colors hover:text-primary hover:ring-primary/50"
-                      >
-                        +{p}%
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+              )}
+            </div>
+          </CardContent>
+        </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between gap-2">
-                Stock
-                {Number.isFinite(stockActual) && Number.isFinite(stockMinimo) && (
-                  <StockBadge stockActual={stockActual} stockMinimo={stockMinimo} />
-                )}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-4">
-              <Field label="Actual" htmlFor="stockActual" required error={errors.stockActual}>
-                <Input
-                  id="stockActual"
-                  name="stockActual"
-                  type="number"
-                  min="0"
-                  inputMode="numeric"
-                  placeholder="0"
-                  className="tabular-nums"
-                  value={form.stockActual}
-                  onChange={handleChange}
-                  aria-invalid={Boolean(errors.stockActual)}
-                />
-              </Field>
-              <Field label="Mínimo" htmlFor="stockMinimo" required error={errors.stockMinimo}>
-                <Input
-                  id="stockMinimo"
-                  name="stockMinimo"
-                  type="number"
-                  min="0"
-                  inputMode="numeric"
-                  placeholder="0"
-                  className="tabular-nums"
-                  value={form.stockMinimo}
-                  onChange={handleChange}
-                  aria-invalid={Boolean(errors.stockMinimo)}
-                />
-              </Field>
-              <p className="col-span-2 -mt-1 text-xs text-muted-foreground">
-                Cuando el stock llegue al mínimo, el producto aparece en las alertas.
-              </p>
-            </CardContent>
-          </Card>
-        </div>
+        <Card className="lg:col-start-2 lg:row-start-2">
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between gap-2">
+              Stock
+              {Number.isFinite(stockActual) && Number.isFinite(stockMinimo) && (
+                <StockBadge stockActual={stockActual} stockMinimo={stockMinimo} />
+              )}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="grid grid-cols-2 gap-4">
+            <Field label="Actual" htmlFor="stockActual" required error={errors.stockActual}>
+              <Input
+                id="stockActual"
+                name="stockActual"
+                type="number"
+                min="0"
+                inputMode="numeric"
+                placeholder="0"
+                className="tabular-nums"
+                value={form.stockActual}
+                onChange={handleChange}
+                aria-invalid={Boolean(errors.stockActual)}
+              />
+            </Field>
+            <Field label="Mínimo" htmlFor="stockMinimo" required error={errors.stockMinimo}>
+              <Input
+                id="stockMinimo"
+                name="stockMinimo"
+                type="number"
+                min="0"
+                inputMode="numeric"
+                placeholder="0"
+                className="tabular-nums"
+                value={form.stockMinimo}
+                onChange={handleChange}
+                aria-invalid={Boolean(errors.stockMinimo)}
+              />
+            </Field>
+            <p className="col-span-2 -mt-1 text-xs text-muted-foreground">
+              Cuando el stock llegue al mínimo, el producto aparece en las alertas.
+            </p>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Acciones (celular) */}
