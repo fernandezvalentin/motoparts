@@ -63,6 +63,15 @@ const redondear = (n, multiplo = 50) => Math.round(n / multiplo) * multiplo;
 const fechaISO = (d) => d.toISOString().slice(0, 10);
 const sumarDias = (fecha, dias) => new Date(fecha.getTime() + dias * 86400000);
 
+// Hora de Argentina (UTC-3, sin horario de verano)
+const HORA_MS = 3600000;
+const OFFSET_AR = 3 * HORA_MS;
+const medianocheAR = (fecha) => {
+  const d = new Date(fecha.getTime() - OFFSET_AR);
+  d.setUTCHours(0, 0, 0, 0);
+  return new Date(d.getTime() + OFFSET_AR);
+};
+
 export function generarDatosDemo(hoy = new Date()) {
   const rnd = aleatorio(20261119);
   const entero = (min, max) => min + Math.floor(rnd() * (max - min + 1));
@@ -88,14 +97,32 @@ export function generarDatosDemo(hoy = new Date()) {
   const porSku = new Map(productos.map((p) => [p.sku, p]));
 
   const ventas = [];
+  const hoyAR = medianocheAR(hoy);
+  // Tramos de horario de comercio de hoy que ya pasaron (hasta un minuto antes de ahora)
+  const tramosHoy = [[9, 13], [16, 20]]
+    .map(([desde, hasta]) => [hoyAR.getTime() + desde * HORA_MS, Math.min(hoyAR.getTime() + hasta * HORA_MS, hoy.getTime() - 60000)])
+    .filter(([desde, hasta]) => hasta > desde);
+  const abiertoHoy = tramosHoy.reduce((s, [desde, hasta]) => s + hasta - desde, 0);
+  const momentoAbiertoHoy = (offset) => {
+    for (const [desde, hasta] of tramosHoy) {
+      if (offset < hasta - desde) return desde + offset;
+      offset -= hasta - desde;
+    }
+    return tramosHoy.at(-1)[1];
+  };
   for (let dia = 29; dia >= 0; dia--) {
     const cantidadVentas = dia === 0 ? 5 : entero(2, 6);
     for (let v = 0; v < cantidadVentas; v++) {
-      const fecha = sumarDias(hoy, -dia);
-      // Horario de comercio: 9 a 13 y 16 a 20 (hora de Argentina, UTC-3)
+      // Horario de comercio: 9 a 13 y 16 a 20 (hora de Argentina)
       const hora = rnd() < 0.5 ? entero(9, 12) : entero(16, 19);
-      fecha.setUTCHours(hora + 3, entero(0, 59), entero(0, 59), 0);
-      if (fecha > hoy) fecha.setTime(hoy.getTime() - entero(5, 240) * 60000);
+      const enElDia = (hora * 60 + entero(0, 59)) * 60000 + entero(0, 59) * 1000;
+      const fecha = new Date(sumarDias(hoyAR, -dia).getTime() + enElDia);
+      if (fecha > hoy) {
+        // Venta de hoy en un horario que todavía no llegó: va a un momento de hoy en que el local ya estuvo abierto.
+        // Si el local todavía no abrió (reinicio de madrugada), pasa a ayer: nunca hay ventas fuera de horario.
+        if (abiertoHoy > 10 * 60000) fecha.setTime(momentoAbiertoHoy(Math.floor(rnd() * abiertoHoy)));
+        else fecha.setTime(sumarDias(fecha, -1).getTime());
+      }
 
       const items = new Map();
       const cantidadItems = entero(1, 3);

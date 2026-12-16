@@ -46,7 +46,7 @@ async function verificarConexion(supabase) {
 }
 
 // Crea el usuario demo si no existe, o le restablece la contraseña si alguien la cambió
-async function prepararUsuarioDemo(supabase) {
+async function prepararUsuarioDemo(supabase = clienteServicio()) {
   const { email, password } = credencialesDemo();
   for (let page = 1; page <= 10; page++) {
     const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 200 });
@@ -73,6 +73,10 @@ async function vaciarBucketFacturas(supabase) {
     borrados += archivos.length;
   }
 }
+
+// Para el ingreso a la demo: si un visitante cambió la contraseña o el email del usuario demo
+// (se puede desde la consola del navegador, aunque la app no lo ofrezca), lo deja como debe estar.
+export const restablecerUsuarioDemo = () => prepararUsuarioDemo();
 
 // Deja la base de la demo como recién instalada, con los datos de ejemplo de hoy
 export async function reiniciarDemo(hoy = new Date()) {

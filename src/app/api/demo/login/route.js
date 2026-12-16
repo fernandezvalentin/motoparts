@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { esDemo, credencialesDemo } from "@/lib/demo/config";
+import { restablecerUsuarioDemo } from "@/lib/demo/reiniciar";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+
+const credencialesInvalidas = (error) =>
+  error?.code === "invalid_credentials" || /invalid login credentials/i.test(error?.message ?? "");
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +16,13 @@ export async function POST() {
 
   try {
     const supabase = await getSupabaseServerClient();
-    const { error } = await supabase.auth.signInWithPassword(credencialesDemo());
+    let { error } = await supabase.auth.signInWithPassword(credencialesDemo());
+    if (credencialesInvalidas(error)) {
+      // Alguien cambió la contraseña o el email del usuario demo: se restablece y se reintenta,
+      // para que la demo no quede cerrada hasta el reinicio diario.
+      await restablecerUsuarioDemo();
+      ({ error } = await supabase.auth.signInWithPassword(credencialesDemo()));
+    }
     if (error) throw error;
     return NextResponse.json({ ok: true });
   } catch (err) {

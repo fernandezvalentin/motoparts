@@ -7,7 +7,7 @@
     },
     {
       "path": "/api/cron/reset-demo",
-      "schedule": "7 6 * * *"
+      "schedule": "7 15 * * *"
     }
   ]
 }

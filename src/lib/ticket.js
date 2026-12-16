@@ -1,11 +1,23 @@
 // Ticket de venta: texto para WhatsApp y HTML para imprimir o guardar como PDF.
 
-export const NEGOCIO = {
+import { ES_DEMO_CLIENTE } from "./demo/config.js";
+
+const NEGOCIO_REAL = {
   nombre: "FERNANDEZ MOTO PARTS",
   rubro: "Venta de repuestos y accesorios de motos",
   direccion: "Belgrano, 998. Bragado, Prov. de Buenos Aires",
   telefono: "2342-447293",
 };
+
+// En la demo pública el ticket muestra un negocio de ejemplo, no los datos del local real
+const NEGOCIO_DEMO = {
+  nombre: "MOTO PARTS DEMO",
+  rubro: "Venta de repuestos y accesorios de motos",
+  direccion: "Dirección de ejemplo 123",
+  telefono: "0000-000000",
+};
+
+export const NEGOCIO = ES_DEMO_CLIENTE ? NEGOCIO_DEMO : NEGOCIO_REAL;
 
 const formatoFecha = new Intl.DateTimeFormat("es-AR", {
   day: "2-digit",
